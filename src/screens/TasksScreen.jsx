@@ -13,9 +13,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import ItemList from '../components/tasks/item-list';
 import TodoForm from '../components/tasks/todo-form';
 
-console.log('ItemList:', ItemList);
-console.log('TodoForm:', TodoForm);
-
 export default function TasksScreen() {
   const [task, setTask] = useState(taskData);
   function addNewTask(taskTitle) {
@@ -69,7 +66,7 @@ export default function TasksScreen() {
           setTask(taskData);
         }
       } catch (error) {
-        console.log('Error loading tasks:', error);
+        // Error loading tasks - fallback to default data
       }
     };
     loadTasks();
@@ -80,7 +77,7 @@ export default function TasksScreen() {
       try {
         await AsyncStorage.setItem('tasks', JSON.stringify(task));
       } catch (error) {
-        console.log('Error saving tasks:', error);
+        // Error saving tasks
       }
     };
     saveTasks();
