@@ -41,26 +41,41 @@ export default function NewPomodoroScreen() {
     if (isRunning && !isPaused && timeLeft > 0) {
       intervalRef.current = setInterval(() => {
         setTimeLeft(prev => {
-          if (prev <= 1) {
+          const newTime = prev - 1;
+          
+          // Timer reached 0 - completed!
+          if (newTime <= 0) {
             setIsRunning(false);
-            // Timer finished
+            
+            // Only increment count if it was a pomodoro that completed
             if (timerType === 'pomodoro') {
-              // Increment count for pomodoro
               setPomodoroCount(currentCount => {
                 const newCount = currentCount + 1;
-                AsyncStorage.setItem('pomodoroCount', newCount.toString());
+                // Save to storage
+                AsyncStorage.setItem('pomodoroCount', newCount.toString()).catch(err => {
+                  console.log('Error saving count:', err);
+                });
                 return newCount;
+              });
+              // Reset to new pomodoro after completion
+              AsyncStorage.getItem('defaultPomodoro').then(val => {
+                setTimeLeft((val ? parseInt(val) : 25) * 60);
+              }).catch(() => {
+                setTimeLeft(25 * 60);
               });
             } else {
               // Break finished - switch back to pomodoro
               setTimerType('pomodoro');
               AsyncStorage.getItem('defaultPomodoro').then(val => {
                 setTimeLeft((val ? parseInt(val) : 25) * 60);
+              }).catch(() => {
+                setTimeLeft(25 * 60);
               });
             }
             return 0;
           }
-          return prev - 1;
+          
+          return newTime;
         });
       }, 1000);
     } else {
@@ -102,6 +117,7 @@ export default function NewPomodoroScreen() {
       intervalRef.current = null;
     }
     // Reset to default based on timer type
+    // NOTE: Count does NOT increment when stopped manually - only when timer completes!
     if (timerType === 'pomodoro') {
       const val = await AsyncStorage.getItem('defaultPomodoro');
       setTimeLeft((val ? parseInt(val) : 25) * 60);
